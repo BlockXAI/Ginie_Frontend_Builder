@@ -11,16 +11,19 @@ DATABASE_URL = os.getenv(
     "DATABASE_URL", "postgresql+asyncpg://user:password@localhost/webbuilder"
 )
 
-# Creates a connection pool that supports async I/O.
-# Production-ready settings for Supabase connection pooler
+if DATABASE_URL.startswith("postgres://"):
+    DATABASE_URL = "postgresql://" + DATABASE_URL[len("postgres://"):]
+if DATABASE_URL.startswith("postgresql://") and "+asyncpg" not in DATABASE_URL:
+    DATABASE_URL = DATABASE_URL.replace("postgresql://", "postgresql+asyncpg://", 1)
+
 engine = create_async_engine(
     DATABASE_URL,
     echo=True,
     future=True,
-    pool_pre_ping=True,  # Test connections before using them
-    pool_size=5,  # Number of connections to keep open
-    max_overflow=10,  # Additional connections when pool is full
-    pool_recycle=3600,  # Recycle connections after 1 hour
+    pool_pre_ping=True,
+    pool_size=5,
+    max_overflow=10,
+    pool_recycle=3600,
     connect_args={
         "statement_cache_size": 0,  # Required for pgbouncer
         "server_settings": {

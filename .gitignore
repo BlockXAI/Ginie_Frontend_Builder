@@ -10,6 +10,9 @@ dist/
 build/
 *.tsbuildinfo
 
+__pycache__/
+*.pyc
+
 # App-router Server/Edge Functions cache
 .next/server/
 .next/standalone/
